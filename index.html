@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Love Express: Pune to Patiala! (Dark Theme)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        /* --- DARK THEME STYLES --- */
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Comfortaa', cursive;
+            background: #121212; /* Very dark background */
+            color: #E0E0E0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #card-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Initially hidden */
+            opacity: 0; 
+            transition: opacity 1s ease-in-out;
+        }
+
+        #card-container.visible {
+            opacity: 1;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            /* Image Zoom Fix: 'cover' is necessary for full screen, but background-position: center 
+               ensures the focal point is maintained and minimizes awkward cropping. */
+            background-size: cover; 
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        .interactive-object {
+            position: absolute;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0); 
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5px;
+            font-size: 1.2em;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            animation: pulse 2s infinite; 
+        }
+        
+        .interactive-object.button {
+            background-color: #A9333A; /* Dark Red/Maroon */
+            color: #FFEEAA; /* Light Gold text */
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+            border: 2px solid #FFEEAA;
+            outline: none;
+            font-family: 'Comfortaa', cursive;
+            animation: bounce 2s infinite; 
+        }
+
+        .interactive-object.button:hover {
+            transform: scale(1.05);
+            background-color: #C04848;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* Speech bubbles for interaction */
+        .speech-bubble {
+            position: absolute;
+            background: #2b2b2b; /* Dark bubble background */
+            border: 2px solid #FFEEAA; /* Gold border */
+            border-radius: 1em;
+            padding: 1em 1.5em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            color: #E0E0E0; /* Light text */
+            font-size: 1.1em;
+            font-family: 'Comfortaa', cursive;
+        }
+
+        .speech-bubble.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            border-style: solid;
+            border-width: 15px 15px 0;
+            border-color: #2b2b2b transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+            margin-left: -15px;
+            bottom: -15px;
+            left: 50%;
+        }
+        .speech-bubble.left:after { left: 15%; }
+        .speech-bubble.right:after { left: 85%; }
+
+
+        /* Final Message Modal */
+        #final-message-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-out;
+        }
+
+        #final-message-modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #modal-content {
+            background: linear-gradient(to right, #333 0%, #111 100%); /* Darker gradient */
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+            transform: scale(0.8);
+            transition: transform 0.5s ease-out;
+            color: #FFEEAA; /* Light Gold text */
+            font-family: 'Pacifico', cursive;
+            font-size: 1.8em;
+            line-height: 1.4;
+            max-width: 600px;
+            border: 5px solid #A9333A; /* Maroon border */
+        }
+        #modal-content h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #C04848; /* Highlight color */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        #modal-content .close-button {
+            background-color: #FFEEAA;
+            color: #A9333A;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Audio controls */
+        #audio-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 5px 10px;
+            /* Initially hidden */
+            display: none; 
+        }
+        #audio-controls button {
+            background: none;
+            border: none;
+            color: #FFEEAA;
+            font-size: 1.5em;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        #audio-controls button:hover {
+            color: #C04848;
+        }
+
+        /* --- STRAWBERRY START BUTTON STYLES --- */
+        #start-button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            animation: pulse-border 2s infinite; 
+            border-radius: 50%;
+            padding: 20px;
+        }
+
+        #start-button-container:hover {
+            transform: scale(1.05);
+        }
+
+        .strawberry-icon {
+            font-size: 8em; /* Large size for the strawberry */
+            line-height: 1;
+            /* Using a common strawberry-like emoji */
+            filter: drop-shadow(0 0 10px #A9333A); 
+        }
+
+        .start-text {
+            margin-top: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FFEEAA; /* Light Gold text */
+            text-shadow: 1px 1px 3px #000;
+        }
+        
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(255, 99, 71, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 99, 71, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 99, 71, 0); }
+        }
+
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .interactive-object.button {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+            .speech-bubble {
+                font-size: 0.9em;
+                padding: 0.8em 1em;
+            }
+            #modal-content {
+                font-size: 1.2em;
+                padding: 30px;
+            }
+            #modal-content h2 {
+                font-size: 2em;
+            }
+            .strawberry-icon {
+                font-size: 5em; 
+            }
+            .start-text {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="start-button-container" onclick="startLoveJourney()">
+        <span class="strawberry-icon">🍓</span>
+        <div class="start-text">Click to start a Love Journey</div>
+    </div>
+    
+    <div id="card-container">
+        
+        <div id="final-message-modal">
+            <div id="modal-content">
+                <h2>Welcome to Patiala, My Love!</h2>
+                <p>The journey ends, but our beautiful story continues from here. Every step brings us closer. I love you, Bhagya Shri Ji!</p>
+                <p>With all my heart,<br> [ASIS]</p>
+                <button class="close-button" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+
+        
+        <div id="audio-controls">
+            <audio id="background-music" loop>
+                <source src="Ae Dil Hai Mushkil Title Track-320kbps (1).mp3" type="audio/mpeg">
+                <source src="sounds/background_music.mp3" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+            <audio id="click-sound" src="sounds/click.mp3"></audio>
+            <audio id="stamp-sound" src="sounds/stamp.mp3"></audio>
+            <audio id="chime-sound" src="sounds/chime.mp3"></audio>
+            <audio id="sardar-dialog-sound" src="sounds/sardar_dialog.mp3"></audio>
+            <audio id="run-sound" src="sounds/run.mp3"></audio>
+            
+            <button id="play-pause-btn" onclick="toggleMusic()">矧</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- GLOBAL SETTINGS ---
+        const AUTO_NEXT_DELAY = 5000; // 5 seconds delay for automatic slide changes
+        
+        const cardContainer = document.getElementById('card-container');
+        const startButtonContainer = document.getElementById('start-button-container');
+        const audioControls = document.getElementById('audio-controls');
+        let currentSlideIndex = 0;
+        
+        // --- SLIDES DATA WITH CORRECT FILE NAMES ---
+        const slidesData = [
+            {
+                // Slide 1: The Sweet Invitation - Cover Page
+                image: 'pic_1.jpg',
+                interactives: [
+                    { type: 'button', text: "Start the Journey!", left: '50%', top: '80%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 2: Instruction 1 - Welcome Aboard!
+                image: 'pic_2.jpg',
+                interactives: [
+                    { type: 'object', text: "Tap The Berry!", left: '35%', top: '50%', width: '15%', height: '20%', transform: 'translate(-50%, -50%)', action: 'showBubble', bubbleText: 'Welcome aboard the Love Express! Tap ' + '"Understood" to continue!', bubblePos: 'right', next: false },
+                    { type: 'button', text: "Understood, My Guide!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 3: Your Exclusive Boarding Pass
+                image: 'pic_3.jpg',
+                interactives: [
+                    { type: 'object', text: "Check Your Ticket Details!", left: '50%', top: '50%', width: '40%', height: '30%', transform: 'translate(-50%, -50%)', action: 'showBubble', bubbleText: 'From PUNE to PATIALA! Gate: My Heart, Seat: Always Beside Me!', bubblePos: 'right', next: true }
+                ]
+            },
+            {
+                // Slide 4: The Departure Lounge - Pune Airport
+                image: 'pic_4.jpg',
+                interactives: [
+                    { type: 'object', text: "Tap to Board!", left: '75%', top: '65%', width: '15%', height: '20%', transform: 'translate(-50%, -50%)', action: 'showBubble', bubbleText: 'Click the shiny gate to board the Love Express!', bubblePos: 'left', next: true }
+                ]
+            },
+            {
+                // Slide 5: Instruction 2 - Prepare for Check-In!
+                image: 'pic_5.jpg',
+                interactives: [
+                    { type: 'button', text: "Ready for Check-In!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 6: Passport & Ticket Check - The Strawberry Agent
+                image: 'pic_6.jpg',
+                interactives: [
+                    { type: 'object', text: "Stamp My Love!", left: '50%', top: '60%', width: '25%', height: '20%', transform: 'translate(-50%, -50%)', action: 'stampTicket', next: true }
+                ]
+            },
+            {
+                // Slide 7: Instruction 3 - Enjoy the Flight!
+                image: 'pic_7.jpg',
+                interactives: [
+                    { type: 'button', text: "Fasten My Heartbelt!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 8: The Journey Map - From Pune to Patiala
+                image: 'pic_8.jpg',
+                interactives: [
+                    { type: 'object', text: "Follow My Heart's Path!", left: '50%', top: '50%', width: '70%', height: '80%', transform: 'translate(-50%, -50%)', action: 'showBubble', bubbleText: 'Our love connects Pune to Patiala! Distance means nothing.', bubblePos: 'bottom', next: true }
+                ]
+            },
+            {
+                // Slide 9: Scenic Views - Journey in Progress
+                image: 'pic_9.jpg',
+                interactives: [
+                    { type: 'button', text: "Explore the Beautiful View!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 10: Nearing Destination - Anticipation
+                image: 'pic_10.jpg',
+                interactives: [
+                    { type: 'button', text: "Ready to Land!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 11: The Sweetest Welcome - Arrival at Patiala Airport
+                image: 'pic_11.jpg',
+                interactives: [
+                    { type: 'object', text: "He is Waving!", left: '40%', top: '60%', width: '30%', height: '50%', transform: 'translate(-50%, -50%)', action: 'playSardarDialog', next: true }
+                ]
+            },
+            {
+                // Slide 12: The Grand Run - She's Coming Home!
+                image: 'pic_12.jpg',
+                interactives: [
+                    { type: 'button', text: "Run to My Arms!", left: '50%', top: '85%', transform: 'translate(-50%, -50%)', action: 'next' }
+                ]
+            },
+            {
+                // Slide 13: The Reunion Hug - Finally 
+                image: 'pic_13.jpg',
+                interactives: [
+                    { type: 'object', text: "we are together!", left: '50%', top: '50%', width: '40%', height: '60%', transform: 'translate(-50%, -50%)', action: 'showBubble', bubbleText: 'What a happy couple! Mission Accomplished!', bubblePos: 'right', next: true }
+                ]
+            },
+        ];
+
+        const backgroundMusic = document.getElementById('background-music');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const clickSound = document.getElementById('click-sound');
+        const stampSound = document.getElementById('stamp-sound');
+        const chimeSound = document.getElementById('chime-sound');
+        const runSound = document.getElementById('run-sound');
+        const sardarDialogSound = document.getElementById('sardar-dialog-sound');
+
+        let isMusicPlaying = false;
+
+        /**
+         * New function to start the journey: hides the button, shows the card, plays music, and starts slides.
+         */
+        function startLoveJourney() {
+            startButtonContainer.style.display = 'none'; // Hide the start button
+            cardContainer.classList.add('visible');      // Show the card container
+            audioControls.style.display = 'block';       // Show the music controls
+            
+            // Start the music and set the state
+            backgroundMusic.play().catch(e => console.log("Autoplay blocked:", e));
+            playPauseBtn.textContent = '矧';
+            isMusicPlaying = true;
+
+            // Initialize all slides and show the first one
+            slidesData.forEach((data, index) => createSlide(data, index));
+            showSlide(0); 
+        }
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                backgroundMusic.pause();
+                playPauseBtn.textContent = '這';
+            } else {
+                backgroundMusic.play().catch(e => console.log("Autoplay blocked:", e));
+                playPauseBtn.textContent = '矧';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        function playSound(soundElement) {
+            if (soundElement) {
+                soundElement.currentTime = 0;
+                soundElement.play().catch(e => console.log("Sound play blocked:", e));
+            }
+        }
+
+        function createSlide(slideData, index) {
+            const slideDiv = document.createElement('div');
+            slideDiv.classList.add('slide');
+            // Using correct user-provided filenames
+            slideDiv.style.backgroundImage = `url(${slideData.image})`;
+            slideDiv.id = `slide-${index}`;
+
+            if (slideData.interactives) {
+                slideData.interactives.forEach(item => {
+                    const interactiveObj = document.createElement('div');
+                    interactiveObj.classList.add('interactive-object');
+                    if (item.type === 'button') {
+                        interactiveObj.classList.add('button');
+                    }
+                    interactiveObj.textContent = item.text || '';
+                    interactiveObj.style.left = item.left;
+                    interactiveObj.style.top = item.top;
+                    interactiveObj.style.width = item.width || 'auto';
+                    interactiveObj.style.height = item.height || 'auto';
+                    interactiveObj.style.transform = item.transform || '';
+
+                    interactiveObj.onclick = (e) => {
+                        e.stopPropagation(); 
+                        handleInteraction(item.action, item.bubbleText, item.bubblePos, interactiveObj, item.next);
+                    };
+                    slideDiv.appendChild(interactiveObj);
+                });
+            }
+            cardContainer.appendChild(slideDiv);
+        }
+
+        function showSlide(index) {
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                slide.querySelectorAll('.speech-bubble').forEach(bubble => bubble.remove()); 
+            });
+
+            if (slides[index]) {
+                slides[index].classList.add('active');
+                currentSlideIndex = index;
+            } else if (index >= slidesData.length) {
+                // End of slides, show final message
+                showFinalMessage();
+            }
+        }
+
+        function nextSlide() {
+            playSound(clickSound);
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function handleInteraction(action, bubbleText, bubblePos, interactiveObj, nextAutomatically) {
+            playSound(clickSound); 
+
+            if (action === 'next') {
+                nextSlide();
+                return;
+            }
+
+            document.querySelectorAll('.speech-bubble').forEach(bubble => bubble.remove());
+            let currentBubble;
+
+            switch (action) {
+                case 'showBubble':
+                    currentBubble = createSpeechBubble(bubbleText, bubblePos, interactiveObj);
+                    if (nextAutomatically) {
+                        setTimeout(nextSlide, AUTO_NEXT_DELAY); // 5 SECONDS DELAY
+                    }
+                    break;
+                case 'stampTicket':
+                    playSound(stampSound);
+                    currentBubble = createSpeechBubble("Ticket Stamped! Welcome Aboard!", 'top', interactiveObj);
+                    setTimeout(() => {
+                        currentBubble.remove();
+                        nextSlide();
+                    }, AUTO_NEXT_DELAY); // 5 SECONDS DELAY
+                    break;
+                case 'playSardarDialog':
+                    playSound(sardarDialogSound);
+                    currentBubble = createSpeechBubble("Bhagya Shri Ji, I'm here! Welcome!", 'top', interactiveObj);
+                    setTimeout(() => {
+                        currentBubble.remove();
+                        nextSlide();
+                    }, AUTO_NEXT_DELAY); // 5 SECONDS DELAY
+                    break;
+                default:
+                    console.log("Unhandled interaction:", action);
+            }
+             if (currentBubble) {
+                interactiveObj.parentNode.appendChild(currentBubble); 
+                setTimeout(() => currentBubble.classList.add('active'), 50);
+            }
+        }
+
+        function createSpeechBubble(text, pos, targetElement) {
+            const bubble = document.createElement('div');
+            bubble.classList.add('speech-bubble');
+            bubble.textContent = text;
+
+            const targetRect = targetElement.getBoundingClientRect();
+            const slideRect = targetElement.parentNode.getBoundingClientRect();
+
+            // Calculate position relative to the slide
+            const targetLeft = targetRect.left - slideRect.left;
+            const targetTop = targetRect.top - slideRect.top;
+
+            // Positioning logic
+            if (pos === 'top') {
+                 bubble.style.left = `${targetLeft + (targetRect.width / 2)}px`;
+                 bubble.style.top = `${targetTop - 20}px`;
+                 bubble.style.transform = `translateX(-50%) translateY(-100%)`;
+            } else if (pos === 'bottom') {
+                 bubble.style.left = `${targetLeft + (targetRect.width / 2)}px`;
+                 bubble.style.top = `${targetTop + targetRect.height + 20}px`;
+                 bubble.style.transform = `translateX(-50%)`;
+            } else if (pos === 'left') {
+                 bubble.style.left = `${targetLeft - 20}px`;
+                 bubble.style.top = `${targetTop + (targetRect.height / 2)}px`;
+                 bubble.style.transform = `translateX(-100%) translateY(-50%)`;
+                 bubble.classList.add('left');
+            } else if (pos === 'right') {
+                 bubble.style.left = `${targetLeft + targetRect.width + 20}px`;
+                 bubble.style.top = `${targetTop + (targetRect.height / 2)}px`;
+                 bubble.style.transform = `translateY(-50%)`;
+                 bubble.classList.add('right');
+            }
+
+            return bubble;
+        }
+
+
+        function showFinalMessage() {
+            playSound(chimeSound);
+            const modal = document.getElementById('final-message-modal');
+            modal.classList.add('visible');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('final-message-modal');
+            modal.classList.remove('visible');
+            // Optional: You can add confetti or a thank you message here
+        }
+
+        // --- OLD INITIALIZATION REMOVED ---
+        // slidesData.forEach((data, index) => createSlide(data, index));
+        // showSlide(0); // Show the first slide
+
+        // Auto-play background music on user interaction logic is now inside startLoveJourney()
+        // document.addEventListener('click', () => {
+        //     if (!isMusicPlaying) {
+        //         toggleMusic();
+        //     }
+        // }, { once: true });
+
+    </script>
+</body>
+</html>
